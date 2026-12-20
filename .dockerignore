@@ -1,0 +1,8 @@
+.git
+.gitignore
+.codegraph
+.dockerignore
+Dockerfile
+docker-compose.yml
+README.md
+*.log

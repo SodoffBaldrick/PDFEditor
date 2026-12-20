@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Form Filler — fill forms in your browser</title>
+  <meta name="description" content="A lightweight, private PDF form filler. Add text, tick boxes and sign — right in your browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M9 9h14v14H9z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12 17l3 3 5-6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ── Top bar ─────────────────────────────────────────────── -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="7" fill="#0f766e"/><path d="M9 9h14v14H9z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 17l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">PDF Form Filler</span>
+          <span class="brand-file" id="fileName" title="">No document open</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="zoom-group" id="zoomGroup" aria-label="Zoom controls">
+          <button type="button" class="icon-btn" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" class="zoom-pct" id="zoomPct" title="Reset zoom to 100%">100%</button>
+          <button type="button" class="icon-btn" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" class="text-btn" id="zoomFitBtn" title="Fit page width to the window">Fit width</button>
+        </div>
+        <span class="page-indicator" id="pageIndicator" aria-live="polite"></span>
+        <button type="button" class="text-btn light" id="entriesBtn" title="See everything you've filled in, in one list — fix typos there instead of hunting around the pages" aria-pressed="false">Entries <span class="count-badge" id="entriesCount">0</span></button>
+        <button type="button" class="text-btn light" id="openBtnTop" title="Open a PDF — or a saved project (.pdfedit.json) to carry on editing">Open PDF / project</button>
+        <button type="button" class="text-btn light" id="saveProjectBtn" title="Save your edits so you can reopen this file later and keep editing. (Different from Download: that one is a finished copy with everything baked in, for sending or printing.)" disabled>Save project</button>
+        <button type="button" class="primary-btn" id="downloadBtn" title="Download a finished copy with everything baked in — for sending or printing. To keep editing later, use Save project instead." disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download filled PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Hint bar ────────────────────────────────────────────── -->
+    <div class="hintbar" id="hintBar" role="status">
+      <span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 18h6m-5.2 2.5h4.4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span id="hintText">Open a PDF or a saved project to carry on editing, or try the sample form — everything stays in your browser.</span>
+    </div>
+
+    <!-- ── Main ────────────────────────────────────────────────── -->
+    <div class="main">
+      <!-- Tool palette -->
+      <nav class="toolbar" aria-label="Tools">
+        <button type="button" class="tool-btn active" data-tool="select" title="Move &amp; select — drag elements to move them, drag corners to resize" aria-label="Move and select tool">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M6 3l13 9-7.5 1L9 20z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4"/></svg>
+          <span>Move</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="text" title="Text — drag on the page to draw the box you want, then type (or just click for a standard box)" aria-label="Text tool">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 5h14M12 5v14M9 19h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>Text</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="checkbox" title="Checkbox — click on the page to place a tick box, then click it to tick it" aria-label="Checkbox tool">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12.5 2.7 2.7L16.5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Tick box</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="signature" title="Signature — click on the page, then draw or type your signature" aria-label="Signature tool">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 17c3-6 5-9 7-9 1.6 0 1.4 2.6-.5 5C8 15 7 16.5 9 16.5c3 0 7-3.6 9-3.6 1.4 0 .8 2-1.2 3.4M3 20.5h18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Sign</span>
+        </button>
+        <div class="toolbar-divider" aria-hidden="true"></div>
+        <button type="button" class="tool-btn danger-hover" id="clearAllBtn" title="Remove everything you've added to this document" aria-label="Clear all added elements" disabled>
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Clear all</span>
+        </button>
+      </nav>
+
+      <!-- Viewer / empty state -->
+      <section class="viewer" id="viewer" aria-label="Document pages">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-card" id="dropCard">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="44" height="44"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h1>Fill in a PDF form</h1>
+            <p>Add text, tick boxes and your signature — then download the filled-in copy. Nothing is uploaded: your file never leaves this browser tab.</p>
+            <div class="empty-actions">
+              <button type="button" class="primary-btn big" id="openBtnEmpty" title="Choose a PDF — or a saved project (.pdfedit.json) to carry on editing">Open a PDF or project…</button>
+              <button type="button" class="secondary-btn big" id="sampleBtn" title="Create a sample application form you can practise filling in">Try with a sample form</button>
+            </div>
+            <p class="drop-note">…or just drag &amp; drop a PDF — or a saved project — anywhere on this page.</p>
+            <ul class="feature-row" aria-label="What you can do">
+              <li><b>Type</b> into boxes</li>
+              <li><b>Tick</b> checkboxes</li>
+              <li><b>Sign</b> by drawing or typing</li>
+              <li><b>Save project</b> to reopen &amp; keep editing</li>
+              <li><b>Download</b> the finished PDF</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pages" id="pages" hidden></div>
+        <div class="entries" id="entriesView" hidden>
+          <div class="entries-head">
+            <div>
+              <h2>Your entries</h2>
+              <p>Everything you've added, in one list. Type to fix text, click to tick or untick, or jump back to the page.</p>
+            </div>
+            <button type="button" class="secondary-btn" id="backToPdfBtn" title="Back to the PDF pages">← Back to PDF</button>
+          </div>
+          <div id="entriesList"></div>
+        </div>
+        <div class="drop-overlay" id="dropOverlay" aria-hidden="true"><span>Drop your PDF or saved project to open it</span></div>
+      </section>
+
+      <!-- Properties panel -->
+      <aside class="panel" id="panel" aria-label="Selected item properties">
+        <div id="panelContent"><!-- filled by app.js --></div>
+      </aside>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="application/pdf,.pdf,.pdfedit.json" hidden>
+
+  <!-- ── Signature dialog ──────────────────────────────────────── -->
+  <div class="modal-backdrop" id="sigBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+      <div class="modal-head">
+        <h2 id="sigTitle">Add your signature</h2>
+        <button type="button" class="icon-btn" id="sigCloseBtn" title="Close (Esc)" aria-label="Close signature dialog">✕</button>
+      </div>
+      <div class="sig-tabs" role="tablist" aria-label="How to add your signature">
+        <button type="button" class="sig-tab active" id="sigTabDraw" role="tab" aria-selected="true" title="Draw your signature with the mouse or finger">Draw it</button>
+        <button type="button" class="sig-tab" id="sigTabType" role="tab" aria-selected="false" title="Type your name and choose a handwriting style">Type your name</button>
+      </div>
+
+      <div class="sig-pane" id="sigPaneDraw">
+        <canvas id="sigCanvas" width="560" height="190" tabindex="0" aria-label="Signature drawing pad"></canvas>
+        <p class="sig-help">Draw with your mouse, trackpad or finger.</p>
+        <button type="button" class="text-btn" id="sigClearBtn" title="Clear the drawing and start again">Clear drawing</button>
+      </div>
+
+      <div class="sig-pane" id="sigPaneType" hidden>
+        <label class="field-label" for="sigNameInput">Your name, as you'd sign it</label>
+        <input type="text" id="sigNameInput" placeholder="e.g. Jordan Smith" autocomplete="name">
+        <div class="sig-preview" id="sigPreview" aria-live="polite">Your signature will appear here</div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="secondary-btn" id="sigCancelBtn">Cancel</button>
+        <button type="button" class="primary-btn" id="sigConfirmBtn" disabled title="Add this signature to the page">Add signature</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "pdfjs-dist": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs",
+      "pdf-lib": "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js"
+    }
+  }
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
