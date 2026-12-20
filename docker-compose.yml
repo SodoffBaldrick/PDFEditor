@@ -4,8 +4,8 @@ services:
     image: pdf-editor:latest
     container_name: pdf-editor
     ports:
-      # Change the published port with PDF_EDITOR_PORT (default 8080)
-      - "${PDF_EDITOR_PORT:-8080}:80"
+      # Change the published port with PDF_EDITOR_PORT (default 9094)
+      - "${PDF_EDITOR_PORT:-9094}:80"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]

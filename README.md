@@ -19,7 +19,7 @@ From this folder:
 docker compose up -d --build
 ```
 
-Then open <http://localhost:8080> in your browser.
+Then open <http://localhost:9094> in your browser.
 
 - Publish on a different port by setting `PDF_EDITOR_PORT` (for example
   `PDF_EDITOR_PORT=3000 docker compose up -d`, or a `.env` file containing
@@ -33,7 +33,7 @@ Then open <http://localhost:8080> in your browser.
 
 ```sh
 docker build -t pdf-editor .
-docker run -d --name pdf-editor -p 8080:80 --restart unless-stopped pdf-editor
+docker run -d --name pdf-editor -p 9094:80 --restart unless-stopped pdf-editor
 ```
 
 The container listens on port 80 internally; map it to whatever host port you
