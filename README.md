@@ -13,23 +13,27 @@ basic security headers and a health endpoint.
 
 ### Using Docker Compose
 
-From this folder:
+Copy `docker-compose.yml` to any folder (no source checkout needed) and run:
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 ```
 
-Then open <http://localhost:9094> in your browser.
+The compose file pulls the published image
+`ghcr.io/sodoffbaldrick/pdfeditor:latest`. Then open
+<http://localhost:9094> in your browser.
 
 - Publish on a different port by setting `PDF_EDITOR_PORT` (for example
   `PDF_EDITOR_PORT=3000 docker compose up -d`, or a `.env` file containing
   `PDF_EDITOR_PORT=3000`).
-- Check status: `docker compose ps` (the health check hits `/healthz`).
 - View logs: `docker compose logs -f pdf-editor`.
 - Stop and remove: `docker compose down`.
-- Update after pulling changes: `docker compose up -d --build`.
+- Update to the latest image: `docker compose pull && docker compose up -d`.
 
-### Using plain Docker
+### Building the image locally
+
+If you are working from a source checkout and want to build the image yourself
+instead of pulling it:
 
 ```sh
 docker build -t pdf-editor .
@@ -37,8 +41,8 @@ docker run -d --name pdf-editor -p 9094:80 --restart unless-stopped pdf-editor
 ```
 
 The container listens on port 80 internally; map it to whatever host port you
-prefer. It is stateless — all PDF processing happens in the browser, so there
-are no volumes or database to manage.
+prefer. All PDF processing happens in the browser, so there are no volumes or
+database to manage.
 
 > **Note:** Docker is optional. The container serves the same static site you
 > get from `python -m http.server`, and the browser still fetches PDF.js,

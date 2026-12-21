@@ -1,15 +1,8 @@
 services:
   pdf-editor:
-    build: .
-    image: pdf-editor:latest
+    image: ghcr.io/sodoffbaldrick/pdfeditor:latest
     container_name: pdf-editor
     ports:
       # Change the published port with PDF_EDITOR_PORT (default 9094)
       - "${PDF_EDITOR_PORT:-9094}:80"
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
-      start_period: 5s
