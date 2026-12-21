@@ -137,6 +137,7 @@ network requests are the libraries/fonts loaded from public CDNs
 | `docker-compose.yml` | One-command deployment (`docker compose up -d`) with health check and restart policy |
 | `nginx.conf` | nginx site config: gzip, security headers, cache rules and `/healthz` endpoint |
 | `.dockerignore` | Keeps dev/editor files out of the Docker build context |
+| `.github/workflows/docker-publish.yml` | Builds and publishes `ghcr.io/sodoffbaldrick/pdfeditor:latest` on every push to `main` |
 | `README.md` | This file |
 
 Libraries are loaded from CDNs pinned to specific versions
